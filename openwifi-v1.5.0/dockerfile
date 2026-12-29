@@ -1,0 +1,37 @@
+FROM ubuntu:22.04
+LABEL maintainer="JJin24 <lijinting32@gmail.com>"
+LABEL org.opencontainers.image.source="https://github.com/jjin24/ns3-arm-cc"
+
+# 使用台灣的 Ubuntu 軟體源 (TWDS)
+RUN sed -i 's|http://archive.ubuntu.com/ubuntu/|http://tw.archive.ubuntu.com/ubuntu/|g' \
+/etc/apt/sources.list
+
+# 更新 apt 套件清單
+RUN apt update
+
+# 安裝編譯工具
+RUN apt install g++-11-arm-linux-gnueabi gcc-11-arm-linux-gnueabi bison flex libnl-3-dev \
+libnl-genl-3-dev make pkg-config g++ python3 cmake ninja-build git ccache \
+gcc-11-arm-linux-gnueabihf g++-11-arm-linux-gnueabihf -y
+
+RUN update-alternatives --install /usr/bin/arm-linux-gnueabi-gcc arm-linux-gnueabi-gcc /usr/bin/arm-linux-gnueabi-gcc-11 10 \
+    && update-alternatives --install /usr/bin/arm-linux-gnueabi-g++ arm-linux-gnueabi-g++ /usr/bin/arm-linux-gnueabi-g++-11 10 \
+    && update-alternatives --install /usr/bin/arm-linux-gnueabihf-gcc arm-linux-gnueabihf-gcc /usr/bin/arm-linux-gnueabihf-gcc-11 10 \
+    && update-alternatives --install /usr/bin/arm-linux-gnueabihf-g++ arm-linux-gnueabihf-g++ /usr/bin/arm-linux-gnueabihf-g++-11 10
+
+# 額外工具
+RUN apt install ssh curl net-tools iproute2 htop iputils-ping tmux vim nano -y \
+&& rm -rf /var/lib/apt/lists/*
+
+# 編譯 libnl ARM 版本
+RUN cd /tmp \
+    && curl -fsSLO https://github.com/thom311/libnl/releases/download/libnl3_4_0/libnl-3.4.0.tar.gz \
+    && tar -xzf libnl-3.4.0.tar.gz \
+    && cd libnl-3.4.0 \
+    && ./configure ARCH=arm CC=/usr/bin/arm-linux-gnueabi-gcc --host=arm-linux \
+        --enable-shared --enable-static \
+    && make \
+    && make install \
+    && rm -rf /tmp/libnl-3.4.0 /tmp/libnl-3.4.0.tar.gz
+
+CMD ["tail", "-f", "/dev/null"]
