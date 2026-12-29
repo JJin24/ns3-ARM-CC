@@ -20,7 +20,8 @@ RUN update-alternatives --install /usr/bin/arm-linux-gnueabi-gcc arm-linux-gnuea
 /usr/bin/arm-linux-gnueabi-gcc-8 10
 
 # 額外工具
-RUN apt install ssh curl net-tools iproute2 htop iputils-ping tmux vim nano -y
+RUN apt install ssh curl net-tools iproute2 htop iputils-ping tmux vim nano -y \
+&& rm -rf /var/lib/apt/lists/*
 
 # 編譯 libnl ARM 版本
 RUN cd /tmp \
